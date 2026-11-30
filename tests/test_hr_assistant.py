@@ -86,6 +86,30 @@ def test_stream_emits_tool_events_then_answer(fake_llm):
     assert events[-1].state  # memory can be saved for the next turn
 
 
+def test_stream_has_no_tracing_context_errors(fake_llm, caplog):
+    """Regression: stepping the async stream across tasks logged an OpenTelemetry 'different Context' error."""
+    list(agent_runner.stream_hr_agent("hi", system_message="x", tool_names=["get_leave_balance"]))
+    assert "different Context" not in caplog.text
+    assert "Failed to detach" not in caplog.text
+
+
+def test_stream_can_be_stopped_early(fake_llm, caplog):
+    stream = agent_runner.stream_hr_agent("hi", system_message="x", tool_names=["get_leave_balance"])
+    next(stream)
+    stream.close()  # like Streamlit stopping a run mid-answer
+    assert "pending" not in caplog.text
+    assert "different Context" not in caplog.text
+
+
+def test_stream_raises_llm_errors(monkeypatch):
+    def broken_client(*_args, **_kwargs):
+        raise RuntimeError("bad api key")
+
+    monkeypatch.setattr(agent_runner, "make_model_client", broken_client)
+    with pytest.raises(RuntimeError, match="bad api key"):
+        list(agent_runner.stream_hr_agent("hi", system_message="x"))
+
+
 # ---- Streamlit UI ------------------------------------------------------------
 def test_chat_flow(fake_llm):
     at = AppTest.from_file(str(ROOT / "streamlit_app.py")).run(timeout=15)
