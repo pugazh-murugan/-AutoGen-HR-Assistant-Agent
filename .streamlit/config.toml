@@ -1,0 +1,21 @@
+# Locked light theme: soft blue page, white widgets and cards, navy sidebar.
+[theme]
+base = "light"
+primaryColor = "#1d4ed8"
+backgroundColor = "#eaf1fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1e293b"
+linkColor = "#1d4ed8"
+borderColor = "#c7d6ec"
+baseRadius = "12px"
+paddingTop = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#0f172a"
+secondaryBackgroundColor = "#1e293b"
+codeBackgroundColor = "#1e293b"
+codeTextColor = "#f8fafc"
+textColor = "#f8fafc"
+borderColor = "#334155"
+primaryColor = "#38bdf8"
+linkColor = "#38bdf8"
